@@ -1,0 +1,14 @@
+/target/
+/go/bin/
+/go/coverage.out
+*.prof
+*.tmp
+.env
+.env.*
+!.env.example
+.envrc
+.direnv/
+*.log
+.idea/
+.vscode/
+.DS_Store
