@@ -7,8 +7,8 @@
 - 项目版本：`0.0.0`
 - 当前里程碑：`M0 - 项目基线`
 - Implemented：M0 实现范围完成；编译代码仍只有构建身份，没有数据库逻辑
-- Verified：本地发布门禁已通过；提交绑定的当前状态以 [`main` 最新 GitHub Actions](https://github.com/MathildaStacy/nebula-kv/actions) 为准，远端尚不存在或最新运行未成功时均视为待验证
-- Gate：本地 M0 发布门禁已通过；M1 尚未开始，仍须在 `main` 最新 CI 成功后由用户明确确认，才允许准备 M1
+- Verified：Public 仓库已经建立；首次发布根 Commit `d4d6c46e54e9000dd8ad72444f6e104d01adb3fb` 的规定 CI 已完成且成功；当前 `main` 的提交绑定状态始终以 [最新 GitHub Actions](https://github.com/MathildaStacy/nebula-kv/actions) 为准
+- Gate：M0 已发布，M1 尚未开始；仍须完成 M0 学习面试、由用户明确确认 M0，并另行授权把本文件同步为“允许准备 M1”
 - 单机兼容性承诺起点：计划为 M17 的 `v0.1.0`
 - 项目根目录：仓库根目录
 - License：Apache-2.0
@@ -209,6 +209,14 @@ Raft Library 只是候选依赖类别；具体库和版本尚未批准，必须�
 
 两条记录都缺少与完整工作树身份及原始日志的可审计绑定，不能证明 Rust、Go 或文档检查已在当前提交通过。正式的本地发布证据由发布交接记录保存工作树指纹、命令和原始结果；公开后的提交绑定证据以 `main` 最新 GitHub Actions 为准。不得用本段历史退出码或摘要替代当前门禁。
 
+### 12.1 已发布提交绑定证据
+
+| 日期 | Commit | Workflow / Event / Branch | Run | 结论 |
+|---|---|---|---|---|
+| 2026-07-16 | `d4d6c46e54e9000dd8ad72444f6e104d01adb3fb` | `CI` / `push` / `main` | [29514186765](https://github.com/MathildaStacy/nebula-kv/actions/runs/29514186765) | `status=completed`、`conclusion=success`、`head_sha` 匹配 |
+
+该运行在 GitHub 托管的 Ubuntu Runner 上执行仓库根目录 `make check`，覆盖 Cargo Metadata、Rust Format/Clippy/Test/Rustdoc、Go Format/List/Vet/Test、25 个 Markdown/10 个 Mermaid 块/18 个教程镜像、文档契约 `27/27` 和工作树指纹回归 `25/25`。这条证据只绑定表中的 Commit；后续 `main` Commit 必须以自己的规定 workflow run 为准，不能继承旧 Commit 的成功结论。
+
 ## 13. 已知问题
 
 - 尚未实现任何数据库行为。
@@ -221,4 +229,4 @@ Raft Library 只是候选依赖类别；具体库和版本尚未批准，必须�
 
 ## 14. Gate：下一步计划
 
-下一步先创建 Public 仓库并确认 `main` 最新 GitHub Actions 成功。之后仍须由用户按 [AI 学习指南](AI_LEARNING_GUIDE.md) 明确确认 M0，并授权把本文件同步为“允许准备 M1”；在该确认和状态同步完成前，不得进入 M1 诊断、规划或实现。
+Public 仓库与首次 `main` CI 已完成。下一步按 [AI 学习指南](AI_LEARNING_GUIDE.md) 第 7 节的第 1 轮完成 M0 学习面试（`M0-L1` 至 `M0-L4`），并等待用户明确确认 M0；之后还要由用户另行授权把本文件同步为“允许准备 M1”，并让该状态同步 Commit 的规定 CI 成功。在学习验收、用户确认、状态同步和新 CI 全部完成前，不得进入 M1 诊断、规划或实现。
