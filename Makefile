@@ -19,9 +19,10 @@ go-check:
 	cd go && go vet ./...
 	cd go && go test ./...
 
-docs-check: scripts/check-docs.sh scripts/tests/check-docs_test.sh
+docs-check: scripts/check-docs.sh scripts/tests/check-docs_test.sh scripts/tests/milestone-prompts_test.sh
 	./scripts/check-docs.sh
 	./scripts/tests/check-docs_test.sh
+	./scripts/tests/milestone-prompts_test.sh
 
 fingerprint-check: scripts/worktree-fingerprint.sh scripts/tests/worktree-fingerprint_test.sh
 	./scripts/tests/worktree-fingerprint_test.sh

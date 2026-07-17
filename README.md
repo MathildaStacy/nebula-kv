@@ -10,6 +10,8 @@ NebulaKV 是一个正确性优先的教学型键值数据库：使用 Rust 实�
 
 README 只提供导览，不是实现状态事实源。首次需要理解学习方法时，可以先浏览 [AI 学习指南](docs/AI_LEARNING_GUIDE.md)；进入事实核对后，固定顺序是 [PROJECT_STATE](docs/PROJECT_STATE.md) -> [roadmap](docs/roadmap.md) 全局规则与当前里程碑行 -> 当前里程碑教程（M0 对应 [第 0 章](docs/tutorial/00-project-bootstrap.md)）-> 受影响的 [design](docs/design/) 与相关 [ADR](docs/adr/README.md) -> `git status --short --untracked-files=all` 与未跟踪文件清单 -> 从 AI 学习指南选择当前任务对应的提示词。后续每次学习或开发都按这一顺序重新确认事实，不能把路线图或已接受的设计当成已经实现的功能。
 
+[M1-M25 里程碑教学提示词库](docs/MILESTONE_PROMPTS.md) 是进入对应里程碑后的可复制学习入口。只有 PROJECT_STATE 的 Gate 明确允许准备当前里程碑时，才能复制该里程碑的专用启动提示词；提示词存在不表示功能已经实现或验证。当前仍处于 M0、M1 尚未开始，因此现在先完成 AI 学习指南第 7 节第 1 轮及 M0 确认、状态同步和提交绑定 CI；PROJECT_STATE 允许准备 M1 后，可二选一使用 M1 专用提示词或直接逐轮使用第 2 至第 5 轮提示词。M1 专用提示词统一编排第 2 至第 5 轮，只能复用同一任务卡、开发分支和证据链；第 5 轮完成后生成独立验收交接包并停止；第 6 轮必须交给全新、未参与前序工作的独立验收会话；不得并行启动第二条流程。直接逐轮入口同样受这条规则约束。
+
 当前暂不接受 M1 之前的范围外功能贡献。Issue 可用于学习问题和文档反馈；M1 只有在按学习指南完成准备并通过明确门禁后才能启动。M1 起使用独立开发分支和 Pull Request，里程碑验收与用户确认前禁止合并。
 
 ## 项目范围
