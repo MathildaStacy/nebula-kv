@@ -50,7 +50,7 @@ flowchart LR
     CI[GitHub Actions] --> MAKE
 ```
 
-本地和 CI 调用同一个 `make check`，避免“本地命令”和“CI 命令”逐渐分叉。`docs-check` 不访问网络，也不安装 Markdown 或 Mermaid 工具链；它检查 fence、Mermaid 根声明、fence 外相对链接和教程镜像字节，但不替代真实 Mermaid 渲染。`fingerprint-check` 在仓库外临时 Git fixture 中验证版本化工作树指纹及其隔离边界。
+本地和 CI 调用同一个 `make check`，避免“本地命令”和“CI 命令”逐渐分叉。`docs-check` 不访问网络，也不安装 Markdown 或 Mermaid 工具链；它检查 fence、Mermaid 根声明、fence 外相对链接、教程镜像字节和里程碑提示词契约，但不替代真实 Mermaid 渲染。`fingerprint-check` 在仓库外临时 Git fixture 中验证版本化工作树指纹及其隔离边界。
 
 M0 记录的是后续实现边界，不等于把远期技术选择提前定案。ADR-0011 仍为 Proposed，只把“成熟 Rust Raft 库 + 单 Raft Group”列为推荐候选方向；项目必须到 M18 结合当时的库生态、许可证和维护状态复审后，才能形成最终决策。
 
@@ -265,9 +265,10 @@ go-check:
 	cd go && go vet ./...
 	cd go && go test ./...
 
-docs-check: scripts/check-docs.sh scripts/tests/check-docs_test.sh
+docs-check: scripts/check-docs.sh scripts/tests/check-docs_test.sh scripts/tests/milestone-prompts_test.sh
 	./scripts/check-docs.sh
 	./scripts/tests/check-docs_test.sh
+	./scripts/tests/milestone-prompts_test.sh
 
 fingerprint-check: scripts/worktree-fingerprint.sh scripts/tests/worktree-fingerprint_test.sh
 	./scripts/tests/worktree-fingerprint_test.sh
@@ -2754,6 +2755,8 @@ M0 没有数据库运行时错误类型。构建、Lint 或测试失败直接通
 
 文档测试共有 6 个场景：干净 fixture 必须通过，并覆盖合法 fence-like 内容、行内代码、HTML 注释与转义文本；仓库内相对 `TMPDIR` 的隔离子测试也必须通过。不存在的相对链接、未闭合 fence、非法 Mermaid 根声明和教程/真实文件末尾多一个换行分别必须失败。四个负例除检查非零退出码外，还检查对应诊断关键字，避免把无关崩溃误判为测试成功。这个红绿过程证明测试确实能发现实现缺失和内容漂移。M0 不伪造 Put/Get、WAL 或恢复测试。
 
+里程碑提示词契约测试逐段提取 M1-M25 各自唯一且闭合的 `text` fence，核对里程碑身份、真实前置依赖、教程路径、专属主题、共同学习门禁和“学习者先写”角色方向；五个仓库外 mutant 分别删除身份或标题、把门禁移出 fence、插入反转角色，以及把 M1 的第 2 至第 5 轮改回第 2 至第 6 轮，用于证明损坏内容会被拒绝。M1 还单独检查唯一编排句恰好出现一次，并核对 README 与学习指南使用同一句连续契约；通用最终验收提示词另检查必须在全新、未参与前序工作的独立会话中执行。该测试只验证学习提示词的结构与流程契约，不证明任何数据库 API、WAL、SSTable、事务或 Raft 功能已经实现。
+
 工作树指纹工具也严格先 Red 后 Green：先只加入 `scripts/tests/worktree-fingerprint_test.sh` 和 Make 入口，`make fingerprint-check` 实际以退出码 2 失败，原始原因是缺少依赖 `scripts/worktree-fingerprint.sh`；直接运行测试以退出码 1 明确报告生产脚本不存在或不可执行。加入最小生产实现后，最初 11 个断言场景全部通过。规格复核随后补充 unborn SHA-1、有 HEAD 的 SHA-256、完整 worktree/status 不变，以及参数、非 Git、错误和 TERM 清理场景，形成 19/19。
 
 质量复核又以三个独立 Red 暴露旧 `git add`/alternate 算法：LF 改 CRLF 后测试退出 1 并报告“工作树变化后指纹未改变”；常量 clean filter 场景退出 1，同时报告“不同原始字节产生相同指纹”和“修改外部 counter”；含冒号仓库路径退出 1，Git 把 alternate 拆成两个不存在目录并导致 HEAD 解包失败。hash-object 错误与 TERM wrapper 在旧算法上也分别以“退出码 0，预期 1/143”先 Red。改为原始字节、无 filter、无 alternate 的最小算法后，当时 22/22 通过。随后新增的成功路径 Git wrapper 在当前 raw 算法上直接通过，并会拒绝 `git add`、带 filter/path 的 `hash-object` 和 alternate；临时目录解析早期 TERM 测试则先以退出码 1 报告专用 `TMPDIR` 残留，证明命令替换丢失了已创建目录路径。改为当前 shell 原子创建并保留 raw 路径后达到 24/24。最终 mkdir 碰撞 TERM 测试又先以退出码 1 报告外部 marker 被生产 cleanup 删除；引入显式 owned 状态后 marker 保留并由测试自行清理，当前 25/25 通过。fixture 固定 `core.autocrlf=false` 和 `core.safecrlf=false`，测试不读取网络，也不在真实工作树制造测试文件。
@@ -2790,12 +2793,13 @@ go test ./...
 
 ## 15. 预期输出
 
-成功时各命令退出码为 0；Rust Scaffold 有 1 个 Integration Test，Go BuildInfo 有 1 个 Unit Test。文档自检和工作树指纹检查的预期摘要形态为：
+成功时各命令退出码为 0；Rust Scaffold 有 1 个 Integration Test，Go BuildInfo 有 1 个 Unit Test。文档自检、里程碑提示词契约和工作树指纹检查的预期摘要形态为：
 
 > **证据边界：** 以下代码块只描述预期输出形态，不是执行记录，不能作为当前或历史验证证据。
 ```text
-文档自检通过：25 个 Markdown、10 个 Mermaid 块、18 个教程镜像；Mermaid 仅做结构检查。
+文档自检通过：28 个 Markdown、11 个 Mermaid 块、18 个教程镜像；Mermaid 仅做结构检查。
 文档自检测试通过：27/27 项（2 个通过场景，4 个预期失败场景，17 项学习门禁契约，2 个章节错位拒绝场景，2 项 CI 安全契约）
+里程碑提示词契约测试通过：25/25 个专用提示词，5/5 个负例被拒绝。
 工作树指纹测试通过：25/25 项（22 次成功调用均保持真实 index、objects、worktree 与 status 不变；6 个错误/清理场景）
 nebula-worktree-v1 sha256=<64小写hex> object_format=<sha1或sha256> tree=<对应object format的git tree id>
 ```

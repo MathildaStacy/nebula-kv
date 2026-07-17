@@ -36,6 +36,8 @@ Rust 官方 Channel Metadata 显示 1.97.0（2026-07-07）是当前 Stable；本
 - M0 中文教程。
 - 无网络、轻依赖的 Markdown 结构、相对链接和教程镜像自检及其回归测试。
 - 版本化完整工作树指纹工具及仓库外临时 Git fixture 回归测试；覆盖 tracked、staged、unstaged、untracked、原始文件字节、mode、符号链接与删除，忽略 Git 忽略文件且不执行 attributes/clean filter。
+- [M1-M25 里程碑教学提示词库](MILESTONE_PROMPTS.md)：包含 25 个专用启动提示词和 6 个通用后续提示词；它属于 M0 学习基础设施，不表示对应数据库里程碑已经开始。
+- 里程碑提示词契约测试已实现对 25 个专用提示词、共同门禁、教程路径、专属主题、M1 入口编排一致性和通用最终验收独立会话边界的结构检查，并使用 5 个仓库外 mutant 验证拒绝路径。这里描述测试能力，不记录当前工作树已经执行或通过。
 
 M0 的编译代码只报告项目名和当前里程碑，不包含数据库逻辑。
 
@@ -82,14 +84,20 @@ nebula-kv/
 │   ├── worktree-fingerprint.sh
 │   └── tests/
 │       ├── check-docs_test.sh
+│       ├── milestone-prompts_test.sh
 │       └── worktree-fingerprint_test.sh
 └── docs/
     ├── AI_LEARNING_GUIDE.md
+    ├── MILESTONE_PROMPTS.md
     ├── PROJECT_STATE.md
     ├── roadmap.md
     ├── adr/
     ├── design/
+    │   ├── milestone-prompt-system.md
+    │   └── ...
     ├── plans/
+    │   ├── 2026-07-17-milestone-prompt-library.md
+    │   └── ...
     └── tutorial/
 ```
 
@@ -226,6 +234,7 @@ Raft Library 只是候选依赖类别；具体库和版本尚未批准，必须�
 - 单机版本不包含 TLS、鉴权、备份、自动修复或滚动升级。
 - Mermaid 目前只做代码块结构和根声明检查，未执行真实渲染，完整语法、版本差异与布局问题仍需人工审查。
 - 文档脚本依赖 Bash 与 GNU userland；当前 Linux/Ubuntu 环境满足该前提，尚未承诺 BSD/macOS 工具兼容。
+- M1-M25 教程正文没有提前生成，将在对应里程碑按已通过小节渐进写入；专用提示词存在或教程骨架创建都不代表数据库功能已经 `Implemented` 或 `Verified`。
 
 ## 14. Gate：下一步计划
 
